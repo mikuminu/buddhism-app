@@ -243,6 +243,81 @@
   border-radius: 8px;
 }
 
+/* 즐겨찾기 헤더 */
+.favorites-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.favorites-count {
+  font-size: 12px;
+  background: var(--primary-pale);
+  color: var(--primary-dark);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* 즐겨찾기 구분선 */
+.favorites-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.favorites-divider::before,
+.favorites-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* 즐겨찾기된 카드 */
+.prayer-card.favorited {
+  border-color: #E8C84A;
+  background: linear-gradient(135deg, #FFFEF0, var(--bg-card));
+}
+
+/* 오른쪽 버튼 영역 */
+.prayer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 즐겨찾기 버튼 */
+.fav-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #CCCCCC;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  transition: all 0.2s;
+}
+
+.fav-btn.active {
+  color: #F5C518;
+  transform: scale(1.15);
+}
+
+.fav-btn:active {
+  transform: scale(0.9);
+}
+
 /* 재생 버튼 */
 .prayer-play {
   flex-shrink: 0;
