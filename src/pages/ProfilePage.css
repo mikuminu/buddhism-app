@@ -1,0 +1,556 @@
+.profile-page {
+  padding-bottom: 100px;
+}
+
+/* 헤더 */
+.profile-header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  padding: 22px 20px 20px;
+  color: var(--white);
+}
+
+.profile-header-title {
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 1px;
+}
+
+/* 프로필 메인 카드 */
+.profile-card-main {
+  margin: 16px;
+  padding: 24px;
+}
+
+.profile-image-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-image-wrap {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  border: 3px solid var(--primary-light);
+  box-shadow: 0 4px 16px var(--shadow-strong);
+  transition: all 0.2s;
+}
+
+.profile-image-wrap:active {
+  transform: scale(0.95);
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-image-default {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.profile-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: 50%;
+}
+
+.profile-image-wrap:hover .profile-image-overlay {
+  opacity: 1;
+}
+
+.profile-image-hint {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 8px;
+}
+
+/* 프로필 필드 */
+.profile-field {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.profile-field:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field-value {
+  font-size: 16px;
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.field-value.nickname {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.field-value.status {
+  font-size: 14px;
+  color: var(--text-medium);
+  font-style: italic;
+}
+
+.edit-btn {
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.edit-btn:active {
+  background: var(--primary-pale);
+}
+
+.edit-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.edit-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--primary);
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--text-dark);
+  background: var(--bg);
+}
+
+.save-btn {
+  background: var(--primary);
+  color: var(--white);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cancel-btn {
+  background: var(--primary-pale);
+  color: var(--text-medium);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 레벨 카드 */
+.level-card {
+  margin: 0 16px 16px;
+  padding: 20px;
+}
+
+.level-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.level-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.level-icon {
+  font-size: 36px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.level-num {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+
+.level-title-text {
+  display: block;
+  font-size: 13px;
+  color: var(--text-medium);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.level-next-hint {
+  text-align: right;
+  background: var(--primary-pale);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+
+.level-next-hint span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-light);
+}
+
+.level-next-hint strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.level-max-badge {
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(255,165,0,0.4);
+}
+
+/* 레벨 프로그레스 */
+.level-progress-section {
+  margin-bottom: 14px;
+}
+
+.level-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.level-progress-bar-bg {
+  height: 14px;
+  background: var(--primary-pale);
+  border-radius: 7px;
+  overflow: visible;
+  position: relative;
+}
+
+.level-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+  border-radius: 7px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  min-width: 14px;
+}
+
+.level-progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.level-progress-glow {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: var(--primary-light);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--primary-light);
+  pointer-events: none;
+}
+
+.level-progress-text {
+  font-size: 12px;
+  color: var(--text-light);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.level-guide {
+  background: var(--primary-ultra-pale);
+  border-radius: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--border-light);
+}
+
+.level-guide p {
+  font-size: 12px;
+  color: var(--text-light);
+  line-height: 1.7;
+}
+
+/* 통계 카드 */
+.stats-card {
+  margin: 0 16px 16px;
+  padding: 20px;
+}
+
+.stats-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 16px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  text-align: center;
+  background: var(--primary-ultra-pale);
+  border-radius: 14px;
+  padding: 14px 8px;
+  border: 1px solid var(--border-light);
+}
+
+.stat-item.highlight {
+  background: linear-gradient(135deg, #FFF8E7, #FFE8B0);
+  border-color: var(--primary-light);
+}
+
+.stat-item-icon {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.stat-item-num {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  line-height: 1;
+}
+
+.stat-item-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.attendance-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+}
+
+.info-label {
+  font-size: 14px;
+  color: var(--text-medium);
+}
+
+.info-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.info-value.highlight-text {
+  color: var(--primary-dark);
+}
+
+/* 수행 단계 */
+.level-titles-card {
+  margin: 0 16px 16px;
+  padding: 20px;
+}
+
+.level-titles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.level-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid transparent;
+  opacity: 0.5;
+  transition: all 0.2s;
+}
+
+.level-title-row.achieved {
+  opacity: 0.8;
+  background: var(--primary-ultra-pale);
+  border-color: var(--border-light);
+}
+
+.level-title-row.current {
+  opacity: 1;
+  background: linear-gradient(135deg, #FFF8E7, #FFE8B0);
+  border-color: var(--primary-light);
+  box-shadow: 0 2px 8px rgba(193,127,36,0.15);
+}
+
+.lt-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.lt-range {
+  font-size: 12px;
+  color: var(--text-light);
+  min-width: 60px;
+  font-weight: 600;
+}
+
+.lt-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.lt-current-badge {
+  background: var(--primary);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.lt-check {
+  color: var(--success);
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* 로그아웃 */
+.logout-section {
+  margin: 0 16px 24px;
+}
+
+.logout-btn {
+  width: 100%;
+  background: none;
+  border: 1.5px solid #CCCCCC;
+  color: #999999;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.logout-btn:active {
+  background: #F5F5F5;
+}
+
+.logout-confirm {
+  background: #FFF5F5;
+  border: 1.5px solid #FFCCCC;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+}
+
+.logout-confirm p {
+  font-size: 15px;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.logout-btns {
+  display: flex;
+  gap: 10px;
+}
+
+.logout-confirm-btn {
+  flex: 1;
+  background: #E05555;
+  color: white;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.logout-cancel-btn {
+  flex: 1;
+  background: #F5F5F5;
+  color: var(--text-medium);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}

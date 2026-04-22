@@ -1,0 +1,301 @@
+.prayer-page {
+  padding-bottom: 100px;
+}
+
+/* 헤더 */
+.prayer-header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  padding: 22px 20px 20px;
+  color: var(--white);
+}
+
+.prayer-header-title {
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 1px;
+}
+
+.prayer-header-sub {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* 카테고리 바 */
+.category-bar {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.category-bar::-webkit-scrollbar { display: none; }
+
+.category-btn {
+  flex-shrink: 0;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-light);
+  background: var(--white);
+  color: var(--text-medium);
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.category-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  box-shadow: 0 3px 10px rgba(193,127,36,0.3);
+}
+
+.category-btn:active {
+  transform: scale(0.95);
+}
+
+/* 추천 배너 */
+.prayer-banner {
+  margin: 14px 16px 8px;
+  background: linear-gradient(135deg, #8B5E1A 0%, #C17F24 50%, #E8A838 100%);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(193,127,36,0.4);
+  transition: all 0.2s;
+  overflow: hidden;
+  position: relative;
+}
+
+.prayer-banner::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 120px;
+  height: 120px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+
+.prayer-banner:active {
+  transform: scale(0.98);
+}
+
+.banner-content {
+  flex: 1;
+}
+
+.banner-badge {
+  background: rgba(255,255,255,0.25);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.banner-title {
+  color: var(--white);
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.banner-desc {
+  color: rgba(255,255,255,0.85);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.banner-play-btn {
+  background: rgba(255,255,255,0.9);
+  color: var(--primary-dark);
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.banner-icon {
+  font-size: 52px;
+  margin-left: 10px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
+}
+
+/* 기도 카드 목록 */
+.prayer-list {
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prayer-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.prayer-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 1px 4px var(--shadow);
+}
+
+.prayer-card.playing {
+  border-color: var(--card-color, var(--primary));
+  box-shadow: 0 4px 16px rgba(193,127,36,0.25);
+  background: var(--card-bg, var(--bg-card));
+}
+
+.prayer-card-left {
+  flex-shrink: 0;
+}
+
+.prayer-icon-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(193,127,36,0.15);
+}
+
+.prayer-icon {
+  font-size: 26px;
+}
+
+.prayer-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.prayer-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.prayer-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.prayer-subtitle {
+  font-size: 11px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.prayer-desc {
+  font-size: 12px;
+  color: var(--text-medium);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-bottom: 6px;
+}
+
+.prayer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prayer-duration {
+  font-size: 12px;
+  color: var(--text-light);
+  background: var(--primary-pale);
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+/* 재생 버튼 */
+.prayer-play {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-btn {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  border-radius: 50%;
+  color: var(--white);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(193,127,36,0.4);
+  padding-left: 3px;
+}
+
+/* 재생 중 애니메이션 */
+.playing-animation {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+}
+
+.playing-animation span {
+  width: 4px;
+  background: var(--primary);
+  border-radius: 2px;
+  animation: soundwave 0.8s ease infinite;
+}
+
+.playing-animation span:nth-child(1) { height: 10px; animation-delay: 0s; }
+.playing-animation span:nth-child(2) { height: 18px; animation-delay: 0.15s; }
+.playing-animation span:nth-child(3) { height: 12px; animation-delay: 0.3s; }
+
+@keyframes soundwave {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+
+/* 푸터 */
+.prayer-footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-light);
+  font-size: 13px;
+  letter-spacing: 2px;
+}

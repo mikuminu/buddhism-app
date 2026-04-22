@@ -1,0 +1,376 @@
+.attendance-page {
+  padding: 0 0 100px;
+}
+
+/* 헤더 */
+.attendance-header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  padding: 20px 20px 22px;
+  color: var(--white);
+}
+
+.greeting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.greeting-dharma {
+  font-size: 28px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.greeting-text {
+  font-size: 17px;
+  font-weight: 500;
+  opacity: 0.95;
+}
+
+.greeting-text strong {
+  font-weight: 700;
+}
+
+.greeting-sub {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 12px 20px;
+  gap: 16px;
+}
+
+.stat-badge {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-num {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 달력 */
+.calendar-card {
+  margin: 16px;
+  padding: 16px;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.calendar-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.nav-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-pale);
+  color: var(--primary-dark);
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  border: 1px solid var(--border-light);
+}
+
+.nav-arrow:active {
+  background: var(--border);
+  transform: scale(0.92);
+}
+
+.nav-arrow.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 달력 그리드 */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.day-header {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+  padding: 6px 2px;
+}
+
+.day-header.sunday { color: #E05555; }
+.day-header.saturday { color: #5577CC; }
+
+.calendar-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  position: relative;
+  transition: background 0.15s;
+  min-height: 46px;
+}
+
+.calendar-cell.empty {
+  background: transparent;
+}
+
+.calendar-cell.future-date {
+  opacity: 0.4;
+}
+
+.calendar-cell.future-date .cell-date {
+  color: var(--text-light);
+}
+
+.calendar-cell.today {
+  background: rgba(193, 127, 36, 0.12);
+  border: 2px solid var(--primary);
+}
+
+.calendar-cell.attended {
+  background: rgba(193, 127, 36, 0.07);
+}
+
+.cell-date {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dark);
+  line-height: 1;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.calendar-cell.attended .cell-date {
+  font-size: 10px;
+  top: 2px;
+  opacity: 0.7;
+}
+
+.calendar-cell.today .cell-date {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.calendar-cell.sunday .cell-date { color: #E05555; }
+.calendar-cell.saturday .cell-date { color: #5577CC; }
+.calendar-cell.attended .cell-date { color: var(--text-light); }
+
+/* 동자 스티커 */
+.dongja-sticker {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dongja-svg {
+  filter: drop-shadow(0 2px 4px rgba(193,127,36,0.4));
+}
+
+.stamp-in {
+  animation: stampIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* 오늘 표시 점 */
+.today-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: pulse 2s infinite;
+}
+
+/* 출석 버튼 섹션 */
+.attendance-btn-section {
+  margin: 16px;
+}
+
+.check-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: var(--white);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 6px 24px rgba(193,127,36,0.45);
+  transition: all 0.2s;
+}
+
+.check-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 3px 12px rgba(193,127,36,0.35);
+}
+
+.check-btn-icon {
+  font-size: 26px;
+}
+
+.check-btn-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.checked-message {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, #FFFBE6, #FFF3CD);
+  border: 2px solid var(--primary-light);
+  border-radius: 18px;
+  padding: 18px 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+.checked-text strong {
+  display: block;
+  font-size: 17px;
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.checked-text p {
+  font-size: 13px;
+  color: var(--text-medium);
+  margin-top: 3px;
+}
+
+/* 이번달 출석 현황 */
+.month-summary {
+  margin: 0 16px 16px;
+  padding: 16px 20px;
+}
+
+.month-summary-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-medium);
+  margin-bottom: 10px;
+}
+
+.month-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.month-bar-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  white-space: nowrap;
+  min-width: 60px;
+}
+
+.month-bar-bg {
+  flex: 1;
+  height: 10px;
+  background: var(--primary-pale);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.month-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+  border-radius: 5px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 4px;
+}
+
+/* 전등사TV 링크 */
+.jeondeungsa-link-section {
+  margin: 0 16px 16px;
+  text-align: center;
+}
+
+.jeondeungsa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
+  color: white;
+  text-decoration: none;
+  padding: 13px 28px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 14px rgba(204, 0, 0, 0.35);
+  transition: all 0.2s;
+}
+
+.jeondeungsa-link:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 8px rgba(204, 0, 0, 0.25);
+}
+
+.jeondeungsa-yt-icon {
+  font-size: 14px;
+  background: white;
+  color: #CC0000;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2px;
+  flex-shrink: 0;
+}
+
+.jeondeungsa-arrow {
+  font-size: 14px;
+  opacity: 0.85;
+}
