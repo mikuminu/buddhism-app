@@ -6,6 +6,7 @@
 .attendance-header {
   background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
   padding: 20px 20px 22px;
+  padding-top: max(env(safe-area-inset-top), 20px);
   color: var(--white);
 }
 
@@ -23,7 +24,7 @@
 }
 
 .greeting-text {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 500;
   opacity: 0.95;
 }
@@ -33,7 +34,7 @@
 }
 
 .greeting-sub {
-  font-size: 13px;
+  font-size: 15px;
   opacity: 0.75;
   margin-top: 2px;
 }
@@ -208,7 +209,8 @@
 }
 
 .dongja-svg {
-  filter: drop-shadow(0 2px 4px rgba(193,127,36,0.4));
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(193,127,36,0.4));
 }
 
 .stamp-in {

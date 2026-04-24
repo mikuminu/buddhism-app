@@ -171,6 +171,18 @@ const PRAYERS = [
     bgColor: '#F3E5F5',
     url: YT('신묘장구대다라니 독송'),
   },
+  {
+    id: 14,
+    category: 'sutra',
+    title: '지장경',
+    subtitle: '地藏經',
+    desc: '지장보살본원경. 지장보살의 큰 원력과 공덕을 설한 경전. 조상천도와 업장소멸에 으뜸.',
+    duration: '약 2시간',
+    icon: '📖',
+    color: '#4A5568',
+    bgColor: '#EDF2F7',
+    url: YT('지장경 독송'),
+  },
 ]
 
 export default function PrayerPage() {

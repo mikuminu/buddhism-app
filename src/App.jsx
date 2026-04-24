@@ -1,4 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+} from 'firebase/auth'
+import {
+  doc, setDoc, getDoc, updateDoc, arrayUnion,
+} from 'firebase/firestore'
+import { auth, db } from './firebase'
 import LoginPage from './pages/LoginPage'
 import AttendancePage from './pages/AttendancePage'
 import PrayerPage from './pages/PrayerPage'
@@ -6,18 +16,12 @@ import ProfilePage from './pages/ProfilePage'
 import NavBar from './components/NavBar'
 import './App.css'
 
-const DB_KEY = 'buddhism_users_db'
-const SESSION_KEY = 'buddhism_session'
-const AUTO_LOGIN_KEY = 'buddhism_auto_login'
-
-const getAttendanceKey = (username) => `buddhism_attendance_${username}`
-
-function getUsersDB() {
-  try { return JSON.parse(localStorage.getItem(DB_KEY)) || [] } catch { return [] }
-}
-
-function saveUsersDB(users) {
-  localStorage.setItem(DB_KEY, JSON.stringify(users))
+// Firebase Auth용 내부 이메일 변환 (한글 포함 모든 문자 지원)
+const toEmail = (username) => {
+  const encoded = btoa(unescape(encodeURIComponent(username)))
+    .replace(/[+/=]/g, '')
+    .substring(0, 40)
+  return `${encoded}@buddhismapp.com`
 }
 
 export default function App() {
@@ -25,109 +29,144 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState('attendance')
   const [attendanceDates, setAttendanceDates] = useState([])
   const [loading, setLoading] = useState(true)
+  const pageContentRef = useRef(null)
 
   useEffect(() => {
-    try {
-      // 자동 로그인 여부 확인
-      const isAutoLogin = localStorage.getItem(AUTO_LOGIN_KEY) === 'true'
-      const storage = isAutoLogin ? localStorage : sessionStorage
-      const session = JSON.parse(storage.getItem(SESSION_KEY))
-      if (session?.username) {
-        setUser(session)
-        const dates = JSON.parse(localStorage.getItem(getAttendanceKey(session.username))) || []
-        setAttendanceDates(dates)
+    // 안전장치: Firebase가 3초 안에 응답 없으면 강제로 로그인 화면 표시
+    const timeout = setTimeout(() => setLoading(false), 3000)
+
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      clearTimeout(timeout)
+      if (firebaseUser) {
+        // Auth 확인 즉시 로딩 해제 (Firestore 데이터는 백그라운드 로드)
+        const profileImage = localStorage.getItem(`profileImg_${firebaseUser.uid}`) || null
+        setUser({ uid: firebaseUser.uid, nickname: firebaseUser.uid, profileImage })
+        setLoading(false)
+        // Firestore에서 상세 데이터 비동기 로드
+        try {
+          const [userDoc, attendDoc] = await Promise.all([
+            getDoc(doc(db, 'users', firebaseUser.uid)),
+            getDoc(doc(db, 'attendance', firebaseUser.uid)),
+          ])
+          if (userDoc.exists()) {
+            setUser({ ...userDoc.data(), uid: firebaseUser.uid, profileImage })
+          }
+          setAttendanceDates(attendDoc.exists() ? (attendDoc.data().dates || []) : [])
+        } catch (_) {}
+      } else {
+        setUser(null)
+        setAttendanceDates([])
+        setLoading(false)
       }
-    } catch (_) {}
-    setLoading(false)
+    })
+    return () => {
+      clearTimeout(timeout)
+      unsubscribe()
+    }
   }, [])
 
-  const handleSignup = (username, password) => {
-    const users = getUsersDB()
-    const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase())
-    if (exists) return { success: false, error: '이미 사용 중인 아이디입니다.' }
+  const handleSignup = async (username, password) => {
+    try {
+      const usernameDoc = await withTimeout(getDoc(doc(db, 'usernames', username.toLowerCase())))
+      if (usernameDoc.exists()) {
+        return { success: false, error: '이미 사용 중인 아이디입니다.' }
+      }
 
-    const today = new Date().toISOString().split('T')[0]
-    users.push({ username, password })
-    saveUsersDB(users)
+      const today = new Date().toISOString().split('T')[0]
+      const { user: firebaseUser } = await withTimeout(
+        createUserWithEmailAndPassword(auth, toEmail(username), password)
+      )
 
-    const newUser = {
-      username,
-      nickname: username,
-      statusMessage: '오늘도 부처님 가르침을 따릅니다 🙏',
-      profileImage: null,
-      startDate: today,
+      const userProfile = {
+        username,
+        nickname: username,
+        statusMessage: '오늘도 부처님 가르침을 따릅니다 🙏',
+        startDate: today,
+      }
+
+      await withTimeout(Promise.all([
+        setDoc(doc(db, 'users', firebaseUser.uid), userProfile),
+        setDoc(doc(db, 'usernames', username.toLowerCase()), { uid: firebaseUser.uid, username }),
+        setDoc(doc(db, 'attendance', firebaseUser.uid), { dates: [] }),
+      ]))
+
+      return { success: true }
+    } catch (error) {
+      if (error.code === 'timeout') {
+        return { success: false, error: '네트워크가 느립니다. 인터넷 연결을 확인 후 다시 시도해 주세요.' }
+      }
+      if (error.code === 'auth/email-already-in-use') {
+        return { success: false, error: '이미 사용 중인 아이디입니다.' }
+      }
+      if (error.code === 'auth/network-request-failed') {
+        return { success: false, error: '네트워크 오류입니다. 인터넷 연결을 확인해 주세요.' }
+      }
+      return { success: false, error: `오류: ${error.code || error.message}` }
     }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(newUser))
-    localStorage.setItem(getAttendanceKey(username), JSON.stringify([]))
-    setUser(newUser)
-    setAttendanceDates([])
-    setCurrentTab('attendance')
-    return { success: true }
   }
 
-  const handleLogin = (username, password, autoLogin = false) => {
-    const users = getUsersDB()
-    const found = users.find(u => u.username.toLowerCase() === username.toLowerCase())
-    if (!found) return { success: false, error: '아이디가 존재하지 않습니다.' }
-    if (found.password !== password) return { success: false, error: '비밀번호가 올바르지 않습니다.' }
+  const withTimeout = (promise, ms = 10000) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject({ code: 'timeout' }), ms)),
+    ])
 
-    const today = new Date().toISOString().split('T')[0]
-    // 기존 세션에서 프로필 정보 복원 시도
-    const existingSession = (() => {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || JSON.parse(sessionStorage.getItem(SESSION_KEY)) } catch { return null }
-    })()
-
-    const userSession = existingSession?.username === found.username
-      ? existingSession
-      : {
-          username: found.username,
-          nickname: found.username,
-          statusMessage: '오늘도 부처님 가르침을 따릅니다 🙏',
-          profileImage: null,
-          startDate: today,
-        }
-
-    // 자동 로그인 여부에 따라 저장소 선택
-    localStorage.setItem(AUTO_LOGIN_KEY, String(autoLogin))
-    if (autoLogin) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(userSession))
-      sessionStorage.removeItem(SESSION_KEY)
-    } else {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(userSession))
-      localStorage.removeItem(SESSION_KEY)
+  const handleLogin = async (username, password, autoLogin = false) => {
+    try {
+      await withTimeout(signInWithEmailAndPassword(auth, toEmail(username), password))
+      return { success: true }
+    } catch (error) {
+      if (error.code === 'timeout') {
+        return { success: false, error: '네트워크가 느립니다. 인터넷 연결을 확인 후 다시 시도해 주세요.' }
+      }
+      if (
+        error.code === 'auth/user-not-found' ||
+        error.code === 'auth/wrong-password' ||
+        error.code === 'auth/invalid-credential'
+      ) {
+        return { success: false, error: '아이디 또는 비밀번호가 올바르지 않습니다.' }
+      }
+      return { success: false, error: '로그인 중 오류가 발생했습니다. 다시 시도해 주세요.' }
     }
-
-    const dates = JSON.parse(localStorage.getItem(getAttendanceKey(found.username))) || []
-    setUser(userSession)
-    setAttendanceDates(dates)
-    setCurrentTab('attendance')
-    return { success: true }
   }
 
-  const handleAttendance = (date) => {
+  const handleAttendance = async (date) => {
     if (!user || attendanceDates.includes(date)) return
     const newDates = [...attendanceDates, date]
     setAttendanceDates(newDates)
-    localStorage.setItem(getAttendanceKey(user.username), JSON.stringify(newDates))
+    try {
+      await updateDoc(doc(db, 'attendance', user.uid), { dates: arrayUnion(date) })
+    } catch (_) {}
   }
 
-  const updateUser = (updatedUser) => {
+  const updateUser = async (updatedUser) => {
+    const { profileImage, uid, ...firestoreData } = updatedUser
     setUser(updatedUser)
-    const isAutoLogin = localStorage.getItem(AUTO_LOGIN_KEY) === 'true'
-    if (isAutoLogin) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(updatedUser))
-    } else {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(updatedUser))
+    // 프로필 이미지(base64)는 localStorage에 저장 (Firestore 1MB 제한 때문)
+    if (profileImage !== undefined) {
+      if (profileImage) {
+        localStorage.setItem(`profileImg_${uid}`, profileImage)
+      } else {
+        localStorage.removeItem(`profileImg_${uid}`)
+      }
     }
+    try {
+      await updateDoc(doc(db, 'users', uid), firestoreData)
+    } catch (_) {}
   }
 
-  const handleLogout = () => {
-    localStorage.removeItem(SESSION_KEY)
-    localStorage.removeItem(AUTO_LOGIN_KEY)
-    sessionStorage.removeItem(SESSION_KEY)
-    setUser(null)
-    setAttendanceDates([])
+  const handleLogout = async () => {
+    try { await signOut(auth) } catch (_) {}
     setCurrentTab('attendance')
+  }
+
+  const handleTabChange = (tab) => {
+    setCurrentTab(tab)
+    // 탭 전환 시 맨 위로 스크롤
+    if (pageContentRef.current) {
+      pageContentRef.current.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // 자동 로그인 확인 중: 스플래시 화면
@@ -141,6 +180,9 @@ export default function App() {
         alignItems: 'center',
         justifyContent: 'center',
         gap: '20px',
+        paddingTop: 'max(env(safe-area-inset-top), 60px)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        boxSizing: 'border-box',
       }}>
         <img
           src="/buddha.png"
@@ -155,35 +197,19 @@ export default function App() {
           }}
         />
         <div style={{ textAlign: 'center' }}>
-          <div style={{
-            fontSize: '28px',
-            fontWeight: '900',
-            color: '#C17F24',
-            letterSpacing: '5px',
-            marginBottom: '8px',
-          }}>불심 출석</div>
-          <div style={{
-            display: 'flex',
-            gap: '6px',
-            justifyContent: 'center',
-          }}>
+          <div style={{ fontSize: '28px', fontWeight: '900', color: '#C17F24', letterSpacing: '5px', marginBottom: '8px' }}>
+            불심 출석
+          </div>
+          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
             {[0, 1, 2].map(i => (
               <div key={i} style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#C17F24',
+                width: '8px', height: '8px', borderRadius: '50%', background: '#C17F24',
                 animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite`,
               }} />
             ))}
           </div>
         </div>
-        <style>{`
-          @keyframes pulse {
-            0%, 100% { opacity: 0.3; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.2); }
-          }
-        `}</style>
+        <style>{`@keyframes pulse { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1.2)} }`}</style>
       </div>
     )
   }
@@ -194,7 +220,7 @@ export default function App() {
 
   return (
     <div className="app-container">
-      <div className="page-content">
+      <div className="page-content" ref={pageContentRef}>
         {currentTab === 'attendance' && (
           <AttendancePage
             attendanceDates={attendanceDates}
@@ -212,7 +238,7 @@ export default function App() {
           />
         )}
       </div>
-      <NavBar currentTab={currentTab} onTabChange={setCurrentTab} />
+      <NavBar currentTab={currentTab} onTabChange={handleTabChange} />
     </div>
   )
 }

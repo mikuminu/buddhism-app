@@ -5,17 +5,17 @@
   transform: translateX(-50%);
   width: 100%;
   max-width: 430px;
-  height: var(--nav-height);
   background: var(--white);
   border-top: 1px solid var(--border-light);
   box-shadow: 0 -4px 20px rgba(139, 94, 26, 0.12);
   z-index: 100;
+  /* 홈 인디케이터 영역만큼 배경 확장 */
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .navbar-inner {
   display: flex;
-  height: 100%;
+  height: var(--nav-height);
   align-items: stretch;
 }
 

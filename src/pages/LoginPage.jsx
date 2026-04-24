@@ -24,40 +24,36 @@ export default function LoginPage({ onLogin, onSignup }) {
     resetForm()
   }
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
     setError('')
     if (!username.trim()) return setError('아이디를 입력해 주세요.')
     if (!password) return setError('비밀번호를 입력해 주세요.')
 
     setLoading(true)
-    setTimeout(() => {
-      const result = onLogin(username.trim(), password, autoLogin)
-      if (!result.success) {
-        setError(result.error)
-        setLoading(false)
-      }
-    }, 500)
+    const result = await onLogin(username.trim(), password, autoLogin)
+    if (!result.success) {
+      setError(result.error)
+      setLoading(false)
+    }
   }
 
-  const handleSignup = (e) => {
+  const handleSignup = async (e) => {
     e.preventDefault()
     setError('')
     setSuccessMsg('')
     if (!username.trim()) return setError('아이디를 입력해 주세요.')
     if (username.trim().length < 2) return setError('아이디는 2자 이상이어야 합니다.')
     if (!password) return setError('비밀번호를 입력해 주세요.')
-    if (password.length < 4) return setError('비밀번호는 4자 이상이어야 합니다.')
+    if (password.length < 6) return setError('비밀번호는 6자 이상이어야 합니다.')
     if (password !== confirmPassword) return setError('비밀번호가 일치하지 않습니다.')
 
     setLoading(true)
-    setTimeout(() => {
-      const result = onSignup(username.trim(), password)
-      if (!result.success) {
-        setError(result.error)
-        setLoading(false)
-      }
-    }, 600)
+    const result = await onSignup(username.trim(), password)
+    if (!result.success) {
+      setError(result.error)
+      setLoading(false)
+    }
   }
 
   return (
@@ -173,12 +169,12 @@ export default function LoginPage({ onLogin, onSignup }) {
               </div>
             </div>
             <div className="input-group">
-              <label>비밀번호</label>
+              <label>비밀번호 <span className="label-hint">영문·숫자 조합 6자 이상</span></label>
               <div className="input-wrapper">
                 <span className="input-icon">🔒</span>
                 <input
                   type="password"
-                  placeholder="4자 이상 비밀번호"
+                  placeholder="6자 이상 입력하세요"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   maxLength={30}

@@ -6,48 +6,24 @@ const MONTHS_KO = ['1월', '2월', '3월', '4월', '5월', '6월',
   '7월', '8월', '9월', '10월', '11월', '12월']
 
 const DongJaSVG = ({ size = 36 }) => (
-  <svg
-    viewBox="0 0 60 60"
-    xmlns="http://www.w3.org/2000/svg"
+  <img
+    src="/dongja.png"
+    alt="동자승"
     width={size}
     height={size}
+    style={{ objectFit: 'contain' }}
     className="dongja-svg"
-  >
-    {/* 후광 */}
-    <circle cx="30" cy="26" r="22" fill="rgba(232,168,56,0.25)" />
-    <circle cx="30" cy="26" r="19" fill="rgba(232,168,56,0.15)" />
-    {/* 몸통 (가사) */}
-    <path d="M12 52 Q14 38 16 34 L30 31 L44 34 Q46 38 48 52 Z" fill="#C17F24" />
-    <path d="M16 34 Q23 29 30 28 Q37 29 44 34" fill="#E8A838" />
-    {/* 목 */}
-    <rect x="24" y="26" width="12" height="8" rx="4" fill="#FDDAAA" />
-    {/* 얼굴 */}
-    <circle cx="30" cy="20" r="13" fill="#FDDAAA" />
-    {/* 귀 */}
-    <ellipse cx="17" cy="20" rx="4" ry="5.5" fill="#FDDAAA" />
-    <ellipse cx="43" cy="20" rx="4" ry="5.5" fill="#FDDAAA" />
-    <path d="M17 17 Q15 20 17 23" stroke="#E0B880" strokeWidth="1" fill="none" />
-    <path d="M43 17 Q45 20 43 23" stroke="#E0B880" strokeWidth="1" fill="none" />
-    {/* 머리 (민머리 동자) */}
-    <circle cx="30" cy="12" r="8" fill="#F0C878" />
-    <ellipse cx="30" cy="9" rx="7" ry="5" fill="#D4A855" opacity="0.5" />
-    {/* 눈 */}
-    <ellipse cx="25.5" cy="20" rx="2.5" ry="2" fill="#3D2B1F" />
-    <ellipse cx="34.5" cy="20" rx="2.5" ry="2" fill="#3D2B1F" />
-    {/* 눈 하이라이트 */}
-    <circle cx="26.5" cy="19" r="0.8" fill="white" />
-    <circle cx="35.5" cy="19" r="0.8" fill="white" />
-    {/* 볼터치 */}
-    <circle cx="22" cy="23" r="3.5" fill="#FFB0B0" opacity="0.5" />
-    <circle cx="38" cy="23" r="3.5" fill="#FFB0B0" opacity="0.5" />
-    {/* 미소 */}
-    <path d="M25 26 Q30 30 35 26" stroke="#C49060" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-    {/* 합장하는 손 */}
-    <path d="M18 42 Q22 38 26 40 Q30 41 30 41 Q30 41 34 40 Q38 38 42 42" 
-          stroke="#FDDAAA" strokeWidth="5" strokeLinecap="round" fill="none" />
-    <ellipse cx="30" cy="42" rx="6" ry="4" fill="#FDDAAA" />
-  </svg>
+  />
 )
+
+// 로컬 자정(00:00) 기준 날짜 문자열 반환
+const getLocalDateStr = () => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
 
 export default function AttendancePage({ attendanceDates, onAttendance, user }) {
   const today = new Date()
@@ -56,7 +32,7 @@ export default function AttendancePage({ attendanceDates, onAttendance, user }) 
   const [justChecked, setJustChecked] = useState(false)
   const [animatingDate, setAnimatingDate] = useState(null)
 
-  const todayStr = today.toISOString().split('T')[0]
+  const todayStr = getLocalDateStr()
   const todayChecked = attendanceDates.includes(todayStr)
 
   const totalDays = attendanceDates.length
@@ -118,7 +94,7 @@ export default function AttendancePage({ attendanceDates, onAttendance, user }) 
         <div className="greeting-row">
           <span className="greeting-dharma">☸</span>
           <div>
-            <p className="greeting-text">안녕하세요, <strong>{user?.nickname || '보살님'}</strong>!</p>
+            <p className="greeting-text">관세음보살, <strong>{user?.nickname || '보살님'}</strong>님!</p>
             <p className="greeting-sub">오늘도 정진하세요 🙏</p>
           </div>
         </div>
@@ -253,12 +229,15 @@ function getMonthAttendCount(dates, year, month) {
 function calcStreak(dates) {
   if (!dates.length) return 0
   const sorted = [...dates].sort().reverse()
-  const today = new Date()
   let streak = 0
-  let check = new Date(today)
+  const check = new Date()
+  check.setHours(0, 0, 0, 0) // 로컬 자정 기준
 
   for (let i = 0; i < 365; i++) {
-    const dateStr = check.toISOString().split('T')[0]
+    const y = check.getFullYear()
+    const m = String(check.getMonth() + 1).padStart(2, '0')
+    const d = String(check.getDate()).padStart(2, '0')
+    const dateStr = `${y}-${m}-${d}`
     if (sorted.includes(dateStr)) {
       streak++
       check.setDate(check.getDate() - 1)
